@@ -1,0 +1,426 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@keyframes arcade-flicker {
+    0%, 10%, 20%, 30%, 100% { opacity: 1; }
+    5%, 15%, 25% { opacity: 0.9; }
+}
+
+@keyframes scanline {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 4px; }
+}
+
+@keyframes pixel-glow {
+    0%, 100% { text-shadow: 0 0 10px #FF8800, 0 0 20px #FFA500; }
+    50% { text-shadow: 0 0 20px #FF8800, 0 0 30px #FFA500, 0 0 40px #FFD700; }
+}
+
+@keyframes arcade-bounce {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #1a1a1a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #FFD700;
+    overflow: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image:
+        repeating-linear-gradient(
+            0deg,
+            rgba(255, 136, 0, 0.1) 0px,
+            rgba(255, 136, 0, 0.1) 2px,
+            transparent 2px,
+            transparent 4px
+        );
+    pointer-events: none;
+    z-index: 1;
+    animation: scanline 8s linear infinite;
+}
+
+#container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 2;
+}
+
+/* 스크린 전환 */
+.screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    z-index: 10;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 메인 화면 */
+#main-screen {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a1a0a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-content {
+    text-align: center;
+    max-width: 700px;
+    padding: 60px;
+    border: 8px solid #FFD700;
+    border-radius: 0;
+    background: #0a0a0a;
+    box-shadow:
+        0 0 30px rgba(255, 136, 0, 0.8),
+        inset 0 0 30px rgba(255, 136, 0, 0.2),
+        -8px -8px 0px rgba(255, 165, 0, 0.6),
+        8px 8px 0px rgba(255, 136, 0, 0.4);
+    position: relative;
+}
+
+.main-content::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    right: -8px;
+    bottom: -8px;
+    background: linear-gradient(45deg, #FF8800, #FFD700, #FF8800);
+    z-index: -1;
+    opacity: 0.5;
+}
+
+.game-title {
+    font-size: 56px;
+    font-weight: 900;
+    margin-bottom: 20px;
+    color: #FF8800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pixel-glow 2s infinite, arcade-bounce 2s ease-in-out infinite;
+    font-family: 'Courier New', monospace;
+}
+
+.game-subtitle {
+    font-size: 18px;
+    color: #FFD700;
+    margin-bottom: 60px;
+    line-height: 1.8;
+    text-shadow: 2px 2px 0px #FF8800;
+    letter-spacing: 2px;
+}
+
+.upload-box {
+    background: rgba(255, 136, 0, 0.1);
+    border: 4px solid #FFA500;
+    border-radius: 0;
+    padding: 50px 40px;
+    margin-bottom: 40px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.upload-box:hover {
+    background: rgba(255, 136, 0, 0.2);
+    border-color: #FFD700;
+    box-shadow: 0 0 30px rgba(255, 136, 0, 0.6);
+}
+
+.upload-label {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    cursor: pointer;
+    color: #FF8800;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+    letter-spacing: 2px;
+    position: relative;
+    z-index: 1;
+}
+
+.upload-input {
+    display: none;
+}
+
+.file-name {
+    font-size: 14px;
+    color: #FFD700;
+    margin-top: 10px;
+    position: relative;
+    z-index: 1;
+    font-weight: 600;
+}
+
+/* 버튼 스타일 */
+.btn {
+    padding: 14px 50px;
+    font-size: 15px;
+    font-weight: 700;
+    border: 4px solid;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-family: 'Courier New', monospace;
+    position: relative;
+    overflow: hidden;
+    animation: arcade-flicker 4s infinite;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #FF8800 0%, #FFA500 100%);
+    color: #0a0a0a;
+    border-color: #FFD700;
+    box-shadow:
+        0 0 20px rgba(255, 136, 0, 0.6),
+        -4px -4px 0px rgba(255, 165, 0, 0.5),
+        4px 4px 0px rgba(255, 136, 0, 0.5);
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #FFD700 0%, #FF8800 100%);
+    box-shadow:
+        0 0 40px rgba(255, 136, 0, 0.8),
+        -6px -6px 0px rgba(255, 165, 0, 0.7),
+        6px 6px 0px rgba(255, 136, 0, 0.7);
+    transform: translateY(-4px);
+}
+
+.btn-secondary {
+    background: rgba(255, 136, 0, 0.3);
+    color: #FFD700;
+    border-color: #FFA500;
+    box-shadow: 0 0 15px rgba(255, 136, 0, 0.4);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 136, 0, 0.5);
+    box-shadow: 0 0 30px rgba(255, 136, 0, 0.6);
+}
+
+.btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* 캘리브레이션 화면 */
+#calibration-screen {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a1a0a 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.calibration-content {
+    text-align: center;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 60px 80px;
+    border: 6px solid #FFD700;
+    border-radius: 0;
+    box-shadow:
+        0 0 40px rgba(255, 136, 0, 0.6),
+        inset 0 0 40px rgba(255, 136, 0, 0.1),
+        -6px -6px 0px rgba(255, 165, 0, 0.5),
+        6px 6px 0px rgba(255, 136, 0, 0.5);
+}
+
+.calibration-content h2 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #FF8800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pixel-glow 2s infinite;
+}
+
+.calib-text {
+    font-size: 16px;
+    color: #FFD700;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 0px #FF8800;
+}
+
+.calibration-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 50px;
+    margin: 80px auto;
+    width: fit-content;
+}
+
+.calib-point {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 136, 0, 0.2);
+    border: 4px solid #FFA500;
+    border-radius: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 10px rgba(255, 136, 0, 0.4);
+}
+
+.calib-point:hover {
+    background: rgba(255, 136, 0, 0.4);
+    box-shadow: 0 0 30px rgba(255, 136, 0, 0.8);
+    transform: scale(1.2);
+}
+
+.calib-point.active {
+    background: #FFD700;
+    border-color: #FF8800;
+    box-shadow: 0 0 50px rgba(255, 136, 0, 1);
+    animation: arcade-flicker 0.2s infinite;
+}
+
+.calib-progress {
+    margin-top: 40px;
+}
+
+#calib-status {
+    font-size: 18px;
+    color: #FFD700;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0px #FF8800;
+}
+
+/* 게임 화면 */
+#game-screen {
+    background: #0a0a0a;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: none;
+}
+
+/* 게임 정보 표시 */
+#game-info {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 16px;
+    background: rgba(0, 0, 0, 0.95);
+    padding: 25px 35px;
+    border-radius: 0;
+    z-index: 100;
+    border: 4px solid #FFD700;
+    box-shadow:
+        0 0 30px rgba(255, 136, 0, 0.6),
+        inset 0 0 20px rgba(255, 136, 0, 0.1),
+        -4px -4px 0px rgba(255, 165, 0, 0.4),
+        4px 4px 0px rgba(255, 136, 0, 0.4);
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#round-info, #score-info, #accuracy-info {
+    margin: 12px 0;
+    font-size: 18px;
+    color: #FF8800;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+}
+
+/* 게임 컨트롤 */
+.game-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    z-index: 100;
+}
+
+.game-controls .btn {
+    padding: 12px 30px;
+    font-size: 13px;
+}
+
+/* 게임 상태 텍스트 */
+.status-text {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 15px 30px;
+    border-radius: 0;
+    font-size: 14px;
+    color: #FFD700;
+    z-index: 100;
+    border: 3px solid #FFA500;
+    box-shadow:
+        0 0 25px rgba(255, 136, 0, 0.6),
+        -3px -3px 0px rgba(255, 165, 0, 0.4),
+        3px 3px 0px rgba(255, 136, 0, 0.4);
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+/* 시선 추적 상태 배지 */
+.tracking-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.95);
+    padding: 12px 25px;
+    border-radius: 0;
+    font-size: 14px;
+    z-index: 100;
+    border: 4px solid #FF8800;
+    box-shadow: 0 0 20px rgba(255, 136, 0, 0.6);
+    letter-spacing: 1px;
+}
+
+.tracking-badge p {
+    margin: 0;
+}
+
+#tracking-status {
+    font-weight: 700;
+    color: #FF8800;
+    text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.5);
+}
+
+#tracking-status.active {
+    color: #FFD700;
+    text-shadow: 0 0 10px rgba(255, 136, 0, 0.6);
+    animation: pixel-glow 1.5s infinite;
+}
